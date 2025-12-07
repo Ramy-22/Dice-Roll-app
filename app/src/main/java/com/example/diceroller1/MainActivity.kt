@@ -1,34 +1,27 @@
 package com.example.diceroller1
 
 import android.os.Bundle
-import android.widget.Button
-import android.widget.TextView
-import android.widget.ImageView
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import com.example.diceroller1.databinding.ActivityMainBinding
 import kotlin.random.Random
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_main)
-        val rollButton: Button = findViewById(R.id.roll_button)
-        rollButton.text = "Let's Roll"
-        rollButton.setOnClickListener {
-            /* Toast.makeText(this, "button clicked",
-                Toast.LENGTH_SHORT).show() // This is used to display a toast message to test the button click */
-            rollDice()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        }
+        binding.rollButton.setOnClickListener { rollDice() }
     }
 
     private fun rollDice() {
-
-        val randomInt = Random.Default.nextInt(6) + 1
+        val randomInt = Random.nextInt(6) + 1
         val drawableResource = when (randomInt) {
             1 -> R.drawable.dice_1
             2 -> R.drawable.dice_2
@@ -37,8 +30,15 @@ class MainActivity : AppCompatActivity() {
             5 -> R.drawable.dice_5
             else -> R.drawable.dice_6
         }
-        val diceImage: ImageView = findViewById(R.id.dice_image)
-        diceImage.setImageResource(drawableResource)
+        binding.diceImage.setImageResource(drawableResource)
+        binding.diceImage.contentDescription = randomInt.toString()
 
+        if (randomInt == 6) {
+            Toast.makeText(this, "Congratulations!", Toast.LENGTH_SHORT).show()
+            binding.rollButton.text = "🎉"
+            Handler(Looper.getMainLooper()).postDelayed({
+                binding.rollButton.text = getString(R.string.roll)
+            }, 2000)
+        }
     }
 }
